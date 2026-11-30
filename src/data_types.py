@@ -42,6 +42,8 @@ class Positive_Float(float):
     """Tipo derivado de float que aceita apenas valores estritamente positivos (> 0)."""
 
     def __new__(cls, value: float | str) -> Self:
+        if isinstance(value, str):
+            value = value.replace(",", ".")
         value = super().__new__(cls, value)
         if value <= 0:
             raise ValueError(

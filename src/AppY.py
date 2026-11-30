@@ -14,7 +14,7 @@ from src.parametros_py import (
     calcular_espessura_sympy,
     identificar_material,
 )
-from src.utils import ARQUIVO_CSV, LINK_URL
+from src.utils import ARQUIVO_CSV, LINK_URL, LOGO_PATH
 
 
 class App(ctk.CTk):
@@ -35,9 +35,9 @@ class App(ctk.CTk):
         # self.geometry(f"{start_width}x{start_height}+{x_pos}+{y_pos}")
 
         # Configurações de tema
-        ctk.set_appearance_mode("Dark")
+        ctk.set_appearance_mode("light")
         ctk.set_default_color_theme("blue")
-        self.button_color = "#14386e"
+        self.button_color = "#3B8ED0"
 
         # caminho_arquivo_csv = obter_caminho_recurso() / ARQUIVO_CSV
         materiais = pd.read_csv(ARQUIVO_CSV)
@@ -60,39 +60,6 @@ class App(ctk.CTk):
         self.create_footer()
 
     def create_header(self) -> None:
-        # --- Configura ícone da janela (canto superior esquerdo) ---
-        # if os.path.exists(ICON_PATH):
-        #     try:
-        #         self.iconbitmap(ICON_PATH)
-        #     except Exception as e:
-        #         try:
-        #             pil_icon = Image.open(ICON_PATH).convert("RGBA")
-        #             self.icon_photo_image = ImageTk.PhotoImage(pil_icon)
-        #             self.iconphoto(False, self.icon_photo_image)  # type: ignore
-        #         except Exception as e2:
-        #             print(
-        #                 f"Erro ao definir ícone da janela a partir de {ICON_PATH}: {e} / {e2}"
-        #             )
-        # else:
-        #     print(f"Aviso: Ícone da janela não encontrado em {ICON_PATH}")
-
-        # --- Carrega logo do cabeçalho (dentro do app) ---
-        self.logo_image_ctk = None
-        # if os.path.exists(LOGO_PATH):
-        #     try:
-        #         # Este código é apenas para o LOGO DO CABEÇALHO (o .png)
-        #         pil_image = Image.open(LOGO_PATH).convert("RGBA")
-
-        #         self.logo_image_ctk = ctk.CTkImage(
-        #             light_image=pil_image,
-        #             dark_image=pil_image,
-        #             size=(140, 33),  # Tamanho desejado do logo
-        #         )
-        #     except Exception as e:
-        #         print(f"Erro ao carregar LOGO DO CABEÇALHO de {LOGO_PATH}: {e}")
-        # else:
-        #     print(f"Aviso: Logo do cabeçalho não encontrado em {LOGO_PATH}")
-
         self.header_frame = ctk.CTkFrame(self, fg_color="transparent")
         self.header_frame.grid(row=0, column=0, padx=20, pady=(20, 0), sticky="ew")
 
@@ -122,12 +89,6 @@ class App(ctk.CTk):
         )
         self.label_aviso.pack(side="top", padx=(0, 15))
 
-        # if self.logo_image_ctk:
-        #     self.logo_label = ctk.CTkLabel(
-        #         self.header_frame, image=self.logo_image_ctk, text=""
-        #     )
-        #     self.logo_label.pack(side="left", padx=(0, 15))
-
     def create_footer(self) -> None:
         """Cria o rodapé com informações e link."""
         self.footer_frame = ctk.CTkFrame(self, fg_color="transparent")
@@ -140,7 +101,7 @@ class App(ctk.CTk):
             self.footer_frame,
             text="Por ",
             font=ctk.CTkFont(size=12),
-            text_color="gray60",
+            text_color="black",
         )
         self.footer_label.pack(side="left")
 
@@ -160,10 +121,22 @@ class App(ctk.CTk):
             self.footer_frame,
             text=" -  EME2024",
             font=ctk.CTkFont(size=12),
-            text_color="gray60",
+            text_color="black",
         )
         self.footer_label2.pack(side="left")
         self.footer_label.pack(side="left")
+
+        # --- Carrega logo do cabeçalho (dentro do app) ---
+        pil_image = Image.open(LOGO_PATH).convert("RGBA")
+        self.logo_image_ctk = ctk.CTkImage(
+            light_image=pil_image,
+            dark_image=pil_image,
+            size=(140, 33),  # Tamanho desejado do logo
+        )
+        self.logo_label = ctk.CTkLabel(
+            self.footer_frame, image=self.logo_image_ctk, text=""
+        )
+        self.logo_label.pack(side="right")
 
     def create_widgets(self) -> None:
         """Cria a visualização em abas (TabView)."""
@@ -196,7 +169,7 @@ class App(ctk.CTk):
         """
         Cria uma linha de Label + Entry com placeholder opcional.
         """
-        label = ctk.CTkLabel(parent, text=label_text)
+        label = ctk.CTkLabel(parent, text=label_text, text_color="black")
         label.grid(row=row, column=0, padx=10, pady=10, sticky="w")
 
         entry = ctk.CTkEntry(parent, width=250, placeholder_text=placeholder_text)
@@ -206,7 +179,7 @@ class App(ctk.CTk):
 
     def _create_material_dropdown(self, parent, row) -> ctk.CTkOptionMenu:
         """Cria o dropdown de materiais."""
-        label = ctk.CTkLabel(parent, text="Material:")
+        label = ctk.CTkLabel(parent, text="Material:", text_color="black")
         label.grid(row=row, column=0, padx=10, pady=10, sticky="w")
         dropdown = ctk.CTkOptionMenu(parent, values=self.materiais_list, width=250)
         dropdown.grid(row=row, column=1, padx=10, pady=10, sticky="e")
@@ -214,7 +187,12 @@ class App(ctk.CTk):
 
     def _create_result_box(self, parent, row) -> ctk.CTkTextbox:
         """Cria a caixa de texto para resultados."""
-        label = ctk.CTkLabel(parent, text="Resultado:", font=ctk.CTkFont(weight="bold"))
+        label = ctk.CTkLabel(
+            parent,
+            text="Resultado:",
+            font=ctk.CTkFont(weight="bold"),
+            text_color="black",
+        )
         label.grid(row=row, column=0, columnspan=2, padx=10, pady=(20, 5), sticky="w")
         textbox = ctk.CTkTextbox(
             parent, height=180, width=400, state="disabled", wrap="word"
@@ -446,7 +424,7 @@ class App(ctk.CTk):
             material = self._get_material_props(mat_escolha)
             resultado_m = calcular_deslocamento(tubo, material)
 
-            output = f"Deslocamento: {resultado_m * 1e3:.2e} mm\n"
+            output = f"Deslocamento: {resultado_m * 1e3:.2e} mm\n".replace(".", ",")
             self._update_result_box(result_box, output)
 
         except ValueError as e:
@@ -478,9 +456,9 @@ class App(ctk.CTk):
 
             output = (
                 f"O material mais provável é: '{material_identificado}'\n\n"
-                f"Detalhes da Análise:\n"
-                f"Diferença absoluta: {diferenca * 1e3:.2e} mm\n"
-                f"Erro percentual: {erro_percentual:.2f}%"
+                + "Detalhes da Análise:\n"
+                + f"Diferença absoluta: {diferenca * 1e3:.2e} mm\n".replace(".", ",")
+                + f"Erro percentual: {erro_percentual:.2f}%".replace(".", ",")
             )
             self._update_result_box(result_box, output)
 
@@ -507,7 +485,7 @@ class App(ctk.CTk):
             )
             material = self._get_material_props(mat_escolha)
             resultado_m = calcular_comprimento_sympy(_deslocamento, tubo, material)
-            output = f"Comprimento: {resultado_m * 1e3:.2e} mm"
+            output = f"Comprimento: {resultado_m * 1e3:.2e} mm".replace(".", ",")
             self._update_result_box(result_box, output)
 
         except ValueError as e:
@@ -536,7 +514,7 @@ class App(ctk.CTk):
             material = self._get_material_props(mat_escolha)
             resultado_m = calcular_espessura_sympy(_deslocamento, tubo, material)
 
-            output = f"Espessura da Parede: {resultado_m * 1e3:.2e} mm"
+            output = f"Espessura da Parede: {resultado_m * 1e3:.2e} mm".replace(".", ",")
             self._update_result_box(result_box, output)
 
         except ValueError as e:
